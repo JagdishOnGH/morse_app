@@ -60,8 +60,20 @@ class EncodeDecodeCoreLogic {
     '+': '.-.-.',
     '-': '-....-',
     '_': '..--.-',
-    '"': '.-..-.'
+    '"': '.-..-.',
+    '@': '.--.-.',
+    '\$': '...-..-'
   };
+
+  late final Map<String, String> _morseToTextMap =
+      _morseCodeMap.map((key, value) => MapEntry(value, key));
+
+  Map<String, String> get morseCodeMap => Map.unmodifiable(_morseCodeMap);
+
+  String? morseForCharacter(String character) =>
+      _morseCodeMap[character.toUpperCase()];
+
+  String? characterForMorse(String morse) => _morseToTextMap[morse.trim()];
 
   String encodeToMorse(String input) {
     // Trim the input to avoid extra spaces at the start or end

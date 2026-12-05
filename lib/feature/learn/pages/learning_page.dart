@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:khurapati_ideas/core/audio/morse_audio_service.dart';
+import 'package:khurapati_ideas/core/di/get_it_setup.dart';
 
 enum LearningType { Alphabet, Number, Symbol }
 
@@ -47,9 +51,17 @@ class LearningPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final myData = getMorseCodeData(type, letter);
+    final morsePattern = myData["morse"] as String;
+    final audioService = sl<MorseAudioService>();
+    final playbackId = 'learning_${getLearningTypeString(type)}_$letter';
     return Scaffold(
-      body: Column(
-        children: [
+      appBar: AppBar(
+        backgroundColor: Colors.deepPurple.shade100,
+        title: Text("Learn Morse Code"),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
           Container(
             alignment: Alignment.center,
             height: 200,
@@ -122,10 +134,43 @@ class LearningPage extends StatelessWidget {
             ),
           ),
 
-          SizedBox(height: 40),
+          SizedBox(height: 24),
+          ValueListenableBuilder<MorsePlaybackState>(
+            valueListenable: audioService.stateNotifier,
+            builder: (context, state, _) {
+              final isPlayingThis =
+                  state.isPlaying && state.playbackId == playbackId;
+              return FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.deepPurple,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  if (isPlayingThis) {
+                    unawaited(audioService.stop());
+                  } else {
+                    unawaited(
+                      audioService.playPattern(
+                        morsePattern,
+                        characterLabel: letter.toUpperCase(),
+                        playbackId: playbackId,
+                      ),
+                    );
+                  }
+                },
+                icon: Icon(
+                  isPlayingThis ? Icons.stop_rounded : Icons.volume_up_rounded,
+                ),
+                label: Text(isPlayingThis ? "Stop Audio" : "Play Morse Audio"),
+              );
+            },
+          ),
+          SizedBox(height: 24),
           Divider(),
           Text("Quizzes are coming soon..."),
+          SizedBox(height: 24),
         ],
+      ),
       ),
     );
   }

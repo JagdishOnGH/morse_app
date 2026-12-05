@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:khurapati_ideas/feature/profile/pages/profile_page.dart';
+import 'package:khurapati_ideas/core/audio/morse_audio_service.dart';
+import 'package:khurapati_ideas/core/di/get_it_setup.dart';
 
 import '../feature/learn/pages/learn_page.dart';
 import 'decode_page.dart';
@@ -16,11 +19,16 @@ final List<Widget> screens = [
   LearnPage(),
   EncodePage(),
   DecodePage(),
-  ProfilePage(),
 ];
 
 class _EntryPointPageState extends State<EntryPointPage> {
   int currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(sl<MorseAudioService>().warmup());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +53,6 @@ class _EntryPointPageState extends State<EntryPointPage> {
             icon: Icon(Icons.code_off),
             label: 'Decode',
           ),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.account_circle), label: 'Profile'),
         ],
         currentIndex: currentIndex,
         selectedItemColor: Colors.deepPurple,
