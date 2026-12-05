@@ -1,8 +1,4 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:khurapati_ideas/core/audio/morse_audio_service.dart';
-import 'package:khurapati_ideas/core/di/get_it_setup.dart';
 import 'package:khurapati_ideas/feature/learn/pages/learning_page.dart';
 
 class AllLearningPage extends StatelessWidget {
@@ -80,45 +76,27 @@ class AllLearningPage extends StatelessWidget {
 
   Widget LetterHead(final String title, BuildContext ctx, LearningType type) {
     final ts = Theme.of(ctx).textTheme;
-    final audioService = sl<MorseAudioService>();
     return InkWell(
       onTap: () {
-        unawaited(audioService.playCharacter(title));
         Navigator.push(ctx, MaterialPageRoute(builder: (ctx) {
           return LearningPage(letter: title, type: type);
         }));
       },
-      child: ValueListenableBuilder<MorsePlaybackState>(
-        valueListenable: audioService.stateNotifier,
-        builder: (context, state, _) {
-          final isActive =
-              state.isPlaying && state.activeCharacter == title.toUpperCase();
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              color: isActive
-                  ? Colors.deepPurple.shade300
-                  : Colors.deepPurple.shade200,
-              border: isActive
-                  ? Border.all(color: Colors.deepPurple.shade700, width: 2)
-                  : null,
-            ),
-            width: 80,
-            height: 80,
-            child: Hero(
-              tag: title,
-              child: Text(
-                title,
-                style: ts.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: isActive ? Colors.white : null,
-                ),
-              ),
-            ),
-          );
-        },
+      child: Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          color: Colors.deepPurple.shade200,
+        ),
+        width: 80,
+        height: 80,
+        child: Hero(
+          tag: title,
+          child: Text(
+            title,
+            style: ts.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ),
       ),
     );
   }

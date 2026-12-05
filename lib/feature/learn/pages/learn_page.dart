@@ -1,8 +1,4 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:khurapati_ideas/core/audio/morse_audio_service.dart';
-import 'package:khurapati_ideas/core/di/get_it_setup.dart';
 import 'package:khurapati_ideas/feature/learn/pages/all_learning_page.dart';
 
 import 'learning_page.dart';
@@ -57,7 +53,6 @@ class LearnPage extends StatelessWidget {
                     .map((e) => InkWell(
                           onTap: () {
                             final letter = e["letter"] as String;
-                            unawaited(sl<MorseAudioService>().playCharacter(letter));
                             Navigator.of(context).push(MaterialPageRoute(
                                 builder: (_) => LearningPage(
                                     letter: letter,
@@ -107,7 +102,6 @@ class LearnPage extends StatelessWidget {
                     .map((e) => InkWell(
                           onTap: () {
                             final letter = e["letter"] as String;
-                            unawaited(sl<MorseAudioService>().playCharacter(letter));
                             Navigator.of(context).push(MaterialPageRoute(
                                 builder: (_) => LearningPage(
                                     letter: letter,
@@ -155,7 +149,6 @@ class LearnPage extends StatelessWidget {
                     .map((e) => InkWell(
                           onTap: () {
                             final letter = e["letter"] as String;
-                            unawaited(sl<MorseAudioService>().playCharacter(letter));
                             Navigator.of(context).push(MaterialPageRoute(
                                 builder: (_) => LearningPage(
                                     letter: letter,
@@ -178,40 +171,26 @@ class LearnPage extends StatelessWidget {
   // a sqaured shape custom wid that accepts a letter and  provide big letter with fs:30 and fw:w800
   Widget LetterHead(final String title, BuildContext ctx) {
     final ts = Theme.of(ctx).textTheme;
-    final audioService = sl<MorseAudioService>();
-    return ValueListenableBuilder<MorsePlaybackState>(
-      valueListenable: audioService.stateNotifier,
-      builder: (context, state, _) {
-        final isActive =
-            state.isPlaying && state.activeCharacter == title.toUpperCase();
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          margin: EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color: isActive
-                ? Colors.deepPurple.shade300
-                : Colors.deepPurple.shade200,
-            border: isActive
-                ? Border.all(color: Colors.deepPurple.shade700, width: 2)
-                : null,
-          ),
-          width: 80,
-          height: 80,
-          child: Center(
-            child: Hero(
-              tag: title,
-              child: Text(
-                title,
-                style: ts.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: isActive ? Colors.white : Colors.black54,
-                ),
-              ),
+    return Container(
+      margin: EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: Colors.deepPurple.shade200,
+      ),
+      width: 80,
+      height: 80,
+      child: Center(
+        child: Hero(
+          tag: title,
+          child: Text(
+            title,
+            style: ts.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: Colors.black54,
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

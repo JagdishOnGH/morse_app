@@ -60,7 +60,8 @@ void main() {
     await sl.reset();
   });
 
-  testWidgets('App renders Learn, Encode, Decode tabs and plays Learn tile',
+  testWidgets(
+      'Learn tile opens LearningPage silently and plays audio only on button tap',
       (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
 
@@ -72,12 +73,19 @@ void main() {
     await tester.tap(find.text('A'));
     await tester.pumpAndSettle();
 
-    expect(fakeBackend.playCount, greaterThanOrEqualTo(1));
+    expect(fakeBackend.playCount, 0);
     expect(find.text('.-'), findsOneWidget);
     expect(find.text('Play Morse Audio'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Play Morse Audio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Play Morse Audio'));
+    await tester.pumpAndSettle();
+
+    expect(fakeBackend.playCount, 1);
   });
 
-  testWidgets('AllLearningPage symbol grid plays audio when tapping @',
+  testWidgets('AllLearningPage symbol grid opens @ silently and plays on button',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -91,8 +99,15 @@ void main() {
     await tester.tap(find.text('@'));
     await tester.pumpAndSettle();
 
-    expect(fakeBackend.playCount, greaterThanOrEqualTo(1));
+    expect(fakeBackend.playCount, 0);
     expect(find.text('.--.-.'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Play Morse Audio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Play Morse Audio'));
+    await tester.pumpAndSettle();
+
+    expect(fakeBackend.playCount, 1);
   });
 
   testWidgets('Encode tab plays encoded message and toggles Play/Stop',
